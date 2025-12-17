@@ -1,0 +1,1474 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Auto Repair Shop API",
+    "description": "Comprehensive API documentation for managing auto repair shop operations including mechanics, customers, and appointments",
+    "version": "1.0.0",
+    "contact": {
+      "name": "API Support",
+      "email": "support@autorepairshop.com"
+    }
+  },
+  "host": "localhost:5000",
+  "basePath": "/api",
+  "schemes": ["http"],
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "description": "Enter your bearer token in the format: Bearer {token}"
+    }
+  },
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "User login",
+        "description": "Authenticate a user with email and password to receive an authentication token",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "description": "User credentials for authentication",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LoginPayload"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "schema": {
+              "$ref": "#/definitions/LoginResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Login successful",
+                "token": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6",
+                "user": {
+                  "id": 1,
+                  "name": "Admin User",
+                  "email": "admin@example.com"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - missing required fields",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Email and password are required"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid credentials",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Invalid credentials"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "User registration",
+        "description": "Register a new user account with email, password, and name",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "description": "User registration information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RegisterPayload"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Registration successful",
+            "schema": {
+              "$ref": "#/definitions/LoginResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Registration successful",
+                "token": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6",
+                "user": {
+                  "id": 3,
+                  "name": "New User",
+                  "email": "newuser@example.com"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - missing required fields",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Email, password, and name are required"
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - user already exists",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "User already exists"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mechanics": {
+      "get": {
+        "tags": ["Mechanics"],
+        "summary": "Get all mechanics",
+        "description": "Retrieve a list of all mechanics in the auto repair shop",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of mechanics retrieved successfully",
+            "schema": {
+              "$ref": "#/definitions/MechanicsListResponse"
+            },
+            "examples": {
+              "application/json": {
+                "mechanics": [
+                  {
+                    "id": 1,
+                    "name": "John Smith",
+                    "specialization": "Engine Repair",
+                    "years_experience": 10,
+                    "hourly_rate": 75.0
+                  },
+                  {
+                    "id": 2,
+                    "name": "Jane Doe",
+                    "specialization": "Transmission",
+                    "years_experience": 8,
+                    "hourly_rate": 70.0
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Token is missing"
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Mechanics"],
+        "summary": "Create a new mechanic",
+        "description": "Add a new mechanic to the system with their details including name, specialization, experience, and hourly rate",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "description": "Mechanic information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MechanicPayload"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Mechanic created successfully",
+            "schema": {
+              "$ref": "#/definitions/MechanicResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Mechanic created successfully",
+                "mechanic": {
+                  "id": 4,
+                  "name": "Mike Wilson",
+                  "specialization": "Air Conditioning",
+                  "years_experience": 6,
+                  "hourly_rate": 68.0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - missing required fields",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Missing required fields: name, specialization, years_experience, hourly_rate"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/mechanics/{mechanic_id}": {
+      "get": {
+        "tags": ["Mechanics"],
+        "summary": "Get mechanic by ID",
+        "description": "Retrieve detailed information about a specific mechanic by their ID",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mechanic_id",
+            "type": "integer",
+            "required": true,
+            "description": "Unique identifier of the mechanic"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mechanic retrieved successfully",
+            "schema": {
+              "$ref": "#/definitions/SingleMechanicResponse"
+            },
+            "examples": {
+              "application/json": {
+                "mechanic": {
+                  "id": 1,
+                  "name": "John Smith",
+                  "specialization": "Engine Repair",
+                  "years_experience": 10,
+                  "hourly_rate": 75.0
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not found - mechanic does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Mechanic not found"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Mechanics"],
+        "summary": "Update mechanic",
+        "description": "Update the details of an existing mechanic. All fields are optional, only provided fields will be updated",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mechanic_id",
+            "type": "integer",
+            "required": true,
+            "description": "Unique identifier of the mechanic to update"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "Mechanic information to update",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MechanicUpdatePayload"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mechanic updated successfully",
+            "schema": {
+              "$ref": "#/definitions/MechanicResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Mechanic updated successfully",
+                "mechanic": {
+                  "id": 1,
+                  "name": "John Smith",
+                  "specialization": "Advanced Engine Repair",
+                  "years_experience": 11,
+                  "hourly_rate": 80.0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - no data provided",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "No data provided"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not found - mechanic does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Mechanic not found"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Mechanics"],
+        "summary": "Delete mechanic",
+        "description": "Remove a mechanic from the system by their ID",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mechanic_id",
+            "type": "integer",
+            "required": true,
+            "description": "Unique identifier of the mechanic to delete"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mechanic deleted successfully",
+            "schema": {
+              "$ref": "#/definitions/MechanicResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Mechanic deleted successfully",
+                "mechanic": {
+                  "id": 1,
+                  "name": "John Smith",
+                  "specialization": "Engine Repair",
+                  "years_experience": 10,
+                  "hourly_rate": 75.0
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not found - mechanic does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Mechanic not found"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customers": {
+      "get": {
+        "tags": ["Customers"],
+        "summary": "Get all customers",
+        "description": "Retrieve a list of all customers in the system",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of customers retrieved successfully",
+            "schema": {
+              "$ref": "#/definitions/CustomersListResponse"
+            },
+            "examples": {
+              "application/json": {
+                "customers": [
+                  {
+                    "id": 1,
+                    "name": "Alice Williams",
+                    "email": "alice@example.com",
+                    "phone": "555-0101",
+                    "vehicle": "Toyota Camry 2020"
+                  },
+                  {
+                    "id": 2,
+                    "name": "Bob Brown",
+                    "email": "bob@example.com",
+                    "phone": "555-0102",
+                    "vehicle": "Honda Accord 2019"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Customers"],
+        "summary": "Create a new customer",
+        "description": "Add a new customer to the system with their contact information and vehicle details",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "description": "Customer information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CustomerPayload"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Customer created successfully",
+            "schema": {
+              "$ref": "#/definitions/CustomerResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Customer created successfully",
+                "customer": {
+                  "id": 4,
+                  "name": "David Miller",
+                  "email": "david@example.com",
+                  "phone": "555-0104",
+                  "vehicle": "Chevrolet Silverado 2022"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - missing required fields",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Missing required fields: name, email, phone, vehicle"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/customers/{customer_id}": {
+      "get": {
+        "tags": ["Customers"],
+        "summary": "Get customer by ID",
+        "description": "Retrieve detailed information about a specific customer by their ID",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "type": "integer",
+            "required": true,
+            "description": "Unique identifier of the customer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer retrieved successfully",
+            "schema": {
+              "$ref": "#/definitions/SingleCustomerResponse"
+            },
+            "examples": {
+              "application/json": {
+                "customer": {
+                  "id": 1,
+                  "name": "Alice Williams",
+                  "email": "alice@example.com",
+                  "phone": "555-0101",
+                  "vehicle": "Toyota Camry 2020"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not found - customer does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Customer not found"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Customers"],
+        "summary": "Update customer",
+        "description": "Update the details of an existing customer. All fields are optional, only provided fields will be updated",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "type": "integer",
+            "required": true,
+            "description": "Unique identifier of the customer to update"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "Customer information to update",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CustomerUpdatePayload"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer updated successfully",
+            "schema": {
+              "$ref": "#/definitions/CustomerResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Customer updated successfully",
+                "customer": {
+                  "id": 1,
+                  "name": "Alice Williams",
+                  "email": "alice.williams@example.com",
+                  "phone": "555-0105",
+                  "vehicle": "Toyota Camry 2020"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - no data provided",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "No data provided"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not found - customer does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Customer not found"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Customers"],
+        "summary": "Delete customer",
+        "description": "Remove a customer from the system by their ID",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "type": "integer",
+            "required": true,
+            "description": "Unique identifier of the customer to delete"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer deleted successfully",
+            "schema": {
+              "$ref": "#/definitions/CustomerResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Customer deleted successfully",
+                "customer": {
+                  "id": 1,
+                  "name": "Alice Williams",
+                  "email": "alice@example.com",
+                  "phone": "555-0101",
+                  "vehicle": "Toyota Camry 2020"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not found - customer does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Customer not found"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/appointments": {
+      "get": {
+        "tags": ["Appointments"],
+        "summary": "Get all appointments",
+        "description": "Retrieve a list of all appointments in the system",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of appointments retrieved successfully",
+            "schema": {
+              "$ref": "#/definitions/AppointmentsListResponse"
+            },
+            "examples": {
+              "application/json": {
+                "appointments": [
+                  {
+                    "id": 1,
+                    "customer_id": 1,
+                    "mechanic_id": 1,
+                    "date": "2024-01-15",
+                    "time": "09:00",
+                    "service": "Oil Change",
+                    "status": "scheduled"
+                  },
+                  {
+                    "id": 2,
+                    "customer_id": 2,
+                    "mechanic_id": 2,
+                    "date": "2024-01-16",
+                    "time": "14:00",
+                    "service": "Brake Inspection",
+                    "status": "scheduled"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Appointments"],
+        "summary": "Create a new appointment",
+        "description": "Schedule a new appointment for a customer with a specific mechanic",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "description": "Appointment information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AppointmentPayload"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Appointment created successfully",
+            "schema": {
+              "$ref": "#/definitions/AppointmentResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Appointment created successfully",
+                "appointment": {
+                  "id": 4,
+                  "customer_id": 1,
+                  "mechanic_id": 2,
+                  "date": "2024-01-20",
+                  "time": "11:00",
+                  "service": "Tire Rotation",
+                  "status": "scheduled"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - missing required fields",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Missing required fields: customer_id, mechanic_id, date, time, service"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/appointments/{appointment_id}": {
+      "get": {
+        "tags": ["Appointments"],
+        "summary": "Get appointment by ID",
+        "description": "Retrieve detailed information about a specific appointment by its ID",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "type": "integer",
+            "required": true,
+            "description": "Unique identifier of the appointment"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Appointment retrieved successfully",
+            "schema": {
+              "$ref": "#/definitions/SingleAppointmentResponse"
+            },
+            "examples": {
+              "application/json": {
+                "appointment": {
+                  "id": 1,
+                  "customer_id": 1,
+                  "mechanic_id": 1,
+                  "date": "2024-01-15",
+                  "time": "09:00",
+                  "service": "Oil Change",
+                  "status": "scheduled"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not found - appointment does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Appointment not found"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Appointments"],
+        "summary": "Update appointment",
+        "description": "Update the details of an existing appointment. All fields are optional, only provided fields will be updated",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "type": "integer",
+            "required": true,
+            "description": "Unique identifier of the appointment to update"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "Appointment information to update",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AppointmentUpdatePayload"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Appointment updated successfully",
+            "schema": {
+              "$ref": "#/definitions/AppointmentResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Appointment updated successfully",
+                "appointment": {
+                  "id": 1,
+                  "customer_id": 1,
+                  "mechanic_id": 1,
+                  "date": "2024-01-15",
+                  "time": "10:00",
+                  "service": "Oil Change and Filter Replacement",
+                  "status": "completed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - no data provided",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "No data provided"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not found - appointment does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Appointment not found"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Appointments"],
+        "summary": "Delete appointment",
+        "description": "Remove an appointment from the system by its ID",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "type": "integer",
+            "required": true,
+            "description": "Unique identifier of the appointment to delete"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Appointment deleted successfully",
+            "schema": {
+              "$ref": "#/definitions/AppointmentResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Appointment deleted successfully",
+                "appointment": {
+                  "id": 1,
+                  "customer_id": 1,
+                  "mechanic_id": 1,
+                  "date": "2024-01-15",
+                  "time": "09:00",
+                  "service": "Oil Change",
+                  "status": "scheduled"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not found - appointment does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "message": "Appointment not found"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "LoginPayload": {
+      "type": "object",
+      "required": ["email", "password"],
+      "properties": {
+        "email": {
+          "type": "string",
+          "example": "admin@example.com",
+          "description": "User's email address"
+        },
+        "password": {
+          "type": "string",
+          "example": "password123",
+          "description": "User's password"
+        }
+      }
+    },
+    "RegisterPayload": {
+      "type": "object",
+      "required": ["email", "password", "name"],
+      "properties": {
+        "email": {
+          "type": "string",
+          "example": "newuser@example.com",
+          "description": "User's email address"
+        },
+        "password": {
+          "type": "string",
+          "example": "securepassword123",
+          "description": "User's password"
+        },
+        "name": {
+          "type": "string",
+          "example": "John Doe",
+          "description": "User's full name"
+        }
+      }
+    },
+    "LoginResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "example": "Login successful"
+        },
+        "token": {
+          "type": "string",
+          "example": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6",
+          "description": "JWT authentication token"
+        },
+        "user": {
+          "$ref": "#/definitions/User"
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "example": 1
+        },
+        "name": {
+          "type": "string",
+          "example": "Admin User"
+        },
+        "email": {
+          "type": "string",
+          "example": "admin@example.com"
+        }
+      }
+    },
+    "MechanicPayload": {
+      "type": "object",
+      "required": ["name", "specialization", "years_experience", "hourly_rate"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "Mike Wilson",
+          "description": "Full name of the mechanic"
+        },
+        "specialization": {
+          "type": "string",
+          "example": "Air Conditioning",
+          "description": "Mechanic's area of expertise"
+        },
+        "years_experience": {
+          "type": "integer",
+          "example": 6,
+          "description": "Years of professional experience"
+        },
+        "hourly_rate": {
+          "type": "number",
+          "format": "float",
+          "example": 68.0,
+          "description": "Hourly rate in dollars"
+        }
+      }
+    },
+    "MechanicUpdatePayload": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "Mike Wilson",
+          "description": "Full name of the mechanic"
+        },
+        "specialization": {
+          "type": "string",
+          "example": "Air Conditioning",
+          "description": "Mechanic's area of expertise"
+        },
+        "years_experience": {
+          "type": "integer",
+          "example": 7,
+          "description": "Years of professional experience"
+        },
+        "hourly_rate": {
+          "type": "number",
+          "format": "float",
+          "example": 70.0,
+          "description": "Hourly rate in dollars"
+        }
+      }
+    },
+    "Mechanic": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "example": 1
+        },
+        "name": {
+          "type": "string",
+          "example": "John Smith"
+        },
+        "specialization": {
+          "type": "string",
+          "example": "Engine Repair"
+        },
+        "years_experience": {
+          "type": "integer",
+          "example": 10
+        },
+        "hourly_rate": {
+          "type": "number",
+          "format": "float",
+          "example": 75.0
+        }
+      }
+    },
+    "MechanicsListResponse": {
+      "type": "object",
+      "properties": {
+        "mechanics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Mechanic"
+          }
+        }
+      }
+    },
+    "SingleMechanicResponse": {
+      "type": "object",
+      "properties": {
+        "mechanic": {
+          "$ref": "#/definitions/Mechanic"
+        }
+      }
+    },
+    "MechanicResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "example": "Mechanic created successfully"
+        },
+        "mechanic": {
+          "$ref": "#/definitions/Mechanic"
+        }
+      }
+    },
+    "CustomerPayload": {
+      "type": "object",
+      "required": ["name", "email", "phone", "vehicle"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "David Miller",
+          "description": "Full name of the customer"
+        },
+        "email": {
+          "type": "string",
+          "example": "david@example.com",
+          "description": "Customer's email address"
+        },
+        "phone": {
+          "type": "string",
+          "example": "555-0104",
+          "description": "Customer's phone number"
+        },
+        "vehicle": {
+          "type": "string",
+          "example": "Chevrolet Silverado 2022",
+          "description": "Customer's vehicle make, model, and year"
+        }
+      }
+    },
+    "CustomerUpdatePayload": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "David Miller",
+          "description": "Full name of the customer"
+        },
+        "email": {
+          "type": "string",
+          "example": "david.miller@example.com",
+          "description": "Customer's email address"
+        },
+        "phone": {
+          "type": "string",
+          "example": "555-0105",
+          "description": "Customer's phone number"
+        },
+        "vehicle": {
+          "type": "string",
+          "example": "Chevrolet Silverado 2023",
+          "description": "Customer's vehicle make, model, and year"
+        }
+      }
+    },
+    "Customer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "example": 1
+        },
+        "name": {
+          "type": "string",
+          "example": "Alice Williams"
+        },
+        "email": {
+          "type": "string",
+          "example": "alice@example.com"
+        },
+        "phone": {
+          "type": "string",
+          "example": "555-0101"
+        },
+        "vehicle": {
+          "type": "string",
+          "example": "Toyota Camry 2020"
+        }
+      }
+    },
+    "CustomersListResponse": {
+      "type": "object",
+      "properties": {
+        "customers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Customer"
+          }
+        }
+      }
+    },
+    "SingleCustomerResponse": {
+      "type": "object",
+      "properties": {
+        "customer": {
+          "$ref": "#/definitions/Customer"
+        }
+      }
+    },
+    "CustomerResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "example": "Customer created successfully"
+        },
+        "customer": {
+          "$ref": "#/definitions/Customer"
+        }
+      }
+    },
+    "AppointmentPayload": {
+      "type": "object",
+      "required": ["customer_id", "mechanic_id", "date", "time", "service"],
+      "properties": {
+        "customer_id": {
+          "type": "integer",
+          "example": 1,
+          "description": "ID of the customer"
+        },
+        "mechanic_id": {
+          "type": "integer",
+          "example": 2,
+          "description": "ID of the assigned mechanic"
+        },
+        "date": {
+          "type": "string",
+          "example": "2024-01-20",
+          "description": "Appointment date in YYYY-MM-DD format"
+        },
+        "time": {
+          "type": "string",
+          "example": "11:00",
+          "description": "Appointment time in HH:MM format"
+        },
+        "service": {
+          "type": "string",
+          "example": "Tire Rotation",
+          "description": "Type of service to be performed"
+        },
+        "status": {
+          "type": "string",
+          "example": "scheduled",
+          "description": "Appointment status (scheduled, in-progress, completed, cancelled)",
+          "default": "scheduled"
+        }
+      }
+    },
+    "AppointmentUpdatePayload": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "integer",
+          "example": 1,
+          "description": "ID of the customer"
+        },
+        "mechanic_id": {
+          "type": "integer",
+          "example": 2,
+          "description": "ID of the assigned mechanic"
+        },
+        "date": {
+          "type": "string",
+          "example": "2024-01-21",
+          "description": "Appointment date in YYYY-MM-DD format"
+        },
+        "time": {
+          "type": "string",
+          "example": "14:00",
+          "description": "Appointment time in HH:MM format"
+        },
+        "service": {
+          "type": "string",
+          "example": "Tire Rotation and Balance",
+          "description": "Type of service to be performed"
+        },
+        "status": {
+          "type": "string",
+          "example": "completed",
+          "description": "Appointment status (scheduled, in-progress, completed, cancelled)"
+        }
+      }
+    },
+    "Appointment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "example": 1
+        },
+        "customer_id": {
+          "type": "integer",
+          "example": 1
+        },
+        "mechanic_id": {
+          "type": "integer",
+          "example": 1
+        },
+        "date": {
+          "type": "string",
+          "example": "2024-01-15"
+        },
+        "time": {
+          "type": "string",
+          "example": "09:00"
+        },
+        "service": {
+          "type": "string",
+          "example": "Oil Change"
+        },
+        "status": {
+          "type": "string",
+          "example": "scheduled"
+        }
+      }
+    },
+    "AppointmentsListResponse": {
+      "type": "object",
+      "properties": {
+        "appointments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Appointment"
+          }
+        }
+      }
+    },
+    "SingleAppointmentResponse": {
+      "type": "object",
+      "properties": {
+        "appointment": {
+          "$ref": "#/definitions/Appointment"
+        }
+      }
+    },
+    "AppointmentResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "example": "Appointment created successfully"
+        },
+        "appointment": {
+          "$ref": "#/definitions/Appointment"
+        }
+      }
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "example": "An error occurred"
+        }
+      }
+    }
+  }
+}
